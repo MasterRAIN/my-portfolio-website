@@ -91,3 +91,19 @@ code {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+/* v2 home hero */
+.hero-glow {
+  background: radial-gradient(circle, rgba(255, 123, 0, 0.14) 0%, rgba(0, 32, 87, 0.08) 45%, transparent 70%);
+  filter: blur(10px);
+}
+.dark .hero-glow {
+  background: radial-gradient(circle, rgba(234, 193, 23, 0.12) 0%, rgba(87, 168, 183, 0.08) 45%, transparent 70%);
+}
+.profile-ring {
+  background: conic-gradient(from 0deg, #ff7b00, #002057, #ff7b00);
+  box-shadow: 0 10px 40px -10px rgba(255, 123, 0, 0.55);
+}
+.dark .profile-ring {
+  background: conic-gradient(from 0deg, #eac117, #57a8b7, #eac117);
+  box-shadow: 0 10px 40px -10px rgba(234, 193, 23, 0.45);
+}

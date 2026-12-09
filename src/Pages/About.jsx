@@ -5,19 +5,6 @@ import PageSectionHeader from "../Components/PageSectionHeader";
 
 function MyBackground() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [age, setAge] = useState("");
-  const yearOfBirth = 1997;
-
-  const getAge = () => {
-    const today = new Date();
-    const birthDate = new Date(yearOfBirth, 9, 1); // 9 represents October
-    let calculatedAge = today.getFullYear() - birthDate.getFullYear();
-
-    if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) {
-      calculatedAge -= 1;
-    }
-    setAge(calculatedAge);
-  };
 
   useEffect(() => {
     const handleResize = debounce(() => {
@@ -34,8 +21,6 @@ function MyBackground() {
     if (topSection) {
       topSection.scrollIntoView();
     }
-
-    getAge();
   }, []);
   
   const debounce = (func, delay) => {
@@ -51,11 +36,11 @@ function MyBackground() {
     name: 'I\'m Rainier',
     title: 'Full Stack Developer',
     description: 'I\'m a passionate full-stack developer who turns ideas into code with a combination of front-end delicacy and back-end precision. I\'m excited to join a dynamic team and use my talent for innovation and problem-solving to build seamless digital experiences. Prepared to contribute and grow in a collaborative tech environment.',
-    personals: [`Age : ${age}`, 'Pronouns : He/Him', 'Residence : Albay, Philippines'],
-    qoutes: ['"If it works, ', 'don\'t touch it."'],
+    personals: ['Location : Albay, Philippines', 'Status : Open to work'],
+    qoutes: ['"Ship it, ', 'then make it better."'],
     link: 'https://lcc.com.ph/',
     };
-  }, [age]);
+  }, []);
 
   const handleClick = () => {
     const pdfPath = '/Assets/Barbacena, Rainier C. - Resume.pdf';
@@ -89,7 +74,7 @@ function MyBackground() {
           </Reveal>
           <br />
           <Reveal axis="x" delay={0.2}>
-            <p className="leading-relaxed text-sm font-medium text-justify">
+            <p className="leading-relaxed text-sm font-medium text-left">
               {aboutInfo.description.split('LCC Malls').map((text, index, array) => (
                 index === array.length - 1 ? (
                   text
