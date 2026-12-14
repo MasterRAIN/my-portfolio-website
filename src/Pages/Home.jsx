@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
 import Reveal from '../Components/Reveal';
 import { Link } from 'react-scroll';
+import { Typewriter, CountUp, TiltCard, Magnetic } from '../Components/Motion';
 
 const getIsMobile = () => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
 
@@ -24,21 +26,12 @@ const secondaryBtn =
   'know-more w-60 sm:w-auto flex items-center justify-center gap-2 rounded-full bg-white hover:bg-aa text-oxford px-8 py-3 font-bold border border-oxford dark:bg-h dark:text-white dark:border-a dark:hover:bg-g transition-colors duration-300';
 
 function Home() {
-  const [currentJobIndex, setCurrentJobIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(getIsMobile);
 
   const JobTitles = useMemo(
     () => ["Full Stack Development", "Mobile Development", "Desktop Development"],
     []
   );
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setCurrentJobIndex((prevIndex) => (prevIndex + 1) % JobTitles.length);
-    }, 4000);
-
-    return () => clearInterval(intervalId);
-  }, [JobTitles.length]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -84,13 +77,21 @@ function Home() {
         </Reveal>
 
         <div className="grid place-content-center pt-6 pb-4">
-          <div className="profile-ring rounded-full p-1">
-            <img
-              className="w-48 h-48 sm:w-56 sm:h-56 rounded-full border-4 border-white dark:border-h object-cover"
-              src="/Images/my_pic.webp"
-              alt="Rainier Conde Barbacena"
-            />
-          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <TiltCard max={10} glare={false} className="rounded-full">
+              <div className="profile-ring rounded-full p-1">
+                <img
+                  className="w-48 h-48 sm:w-56 sm:h-56 rounded-full border-4 border-white dark:border-h object-cover"
+                  src="/Images/my_pic.webp"
+                  alt="Rainier Conde Barbacena"
+                />
+              </div>
+            </TiltCard>
+          </motion.div>
         </div>
 
         <div className="sm:flex justify-center gap-3 xs:text-center md:text-6xl sm:text-5xl xs:text-4xl font-black sm:pt-4 sm:pb-3 my-name transition-colors duration-300">
@@ -100,10 +101,8 @@ function Home() {
 
         <div className="sm:flex justify-center gap-3 xs:text-center md:text-3xl sm:text-2xl xs:text-lg transition-colors duration-300">
           <span><Reveal axis="x" distance={50}>I am into</Reveal></span>
-          <span key={currentJobIndex} className="text-oxford dark:text-b font-black transition-colors duration-300">
-            <Reveal distance={-50}>
-              {JobTitles[currentJobIndex]}
-            </Reveal>
+          <span className="block sm:inline-block sm:min-w-[22ch] sm:text-left text-oxford dark:text-b font-black transition-colors duration-300">
+            <Typewriter words={JobTitles} />
           </span>
         </div>
 
@@ -121,17 +120,21 @@ function Home() {
                 <button className={primaryBtn}>{projectsLabel}</button>
               </Link>
             ) : (
-              <NavLink to="/projects">
-                <button className={primaryBtn}>{projectsLabel}</button>
-              </NavLink>
+              <Magnetic>
+                <NavLink to="/projects">
+                  <button className={primaryBtn}>{projectsLabel}</button>
+                </NavLink>
+              </Magnetic>
             )}
-            <a href={RESUME_PATH} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
-              Download Resume
-              <ion-icon
-                name="download-outline"
-                class="text-xl icon-move transition-all ease-in-out duration-300"
-              ></ion-icon>
-            </a>
+            <Magnetic>
+              <a href={RESUME_PATH} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
+                Download Resume
+                <ion-icon
+                  name="download-outline"
+                  class="text-xl icon-move transition-all ease-in-out duration-300"
+                ></ion-icon>
+              </a>
+            </Magnetic>
           </div>
         </Reveal>
 
@@ -153,19 +156,30 @@ function Home() {
           </div>
         </Reveal>
 
-        <Reveal distance={30} delay={0.4}>
-          <div className="mx-auto grid max-w-3xl grid-cols-3 gap-3 sm:gap-5 pt-10 pb-24 md:pb-10">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-aa dark:border-g bg-white/70 dark:bg-g/60 backdrop-blur px-3 py-4 sm:py-5 text-center shadow-sm hover:-translate-y-1 hover:shadow-md transition-all duration-300"
-              >
-                <div className="my-name text-2xl sm:text-4xl text-heat dark:text-pro">{stat.value}</div>
-                <div className="pt-1 text-xs sm:text-sm text-f dark:text-a font-bold">{stat.label}</div>
+        <motion.div
+          className="mx-auto grid max-w-3xl grid-cols-3 gap-3 sm:gap-5 pt-10 pb-24 md:pb-10"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-40px' }}
+          variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.3 } } }}
+        >
+          {stats.map((stat) => (
+            <motion.div
+              key={stat.label}
+              variants={{
+                hidden: { opacity: 0, y: 24 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
+              }}
+              whileHover={{ y: -4 }}
+              className="stat-card rounded-2xl border border-aa dark:border-g bg-white/70 dark:bg-g/60 backdrop-blur px-3 py-4 sm:py-5 text-center shadow-sm hover:shadow-md transition-shadow duration-300"
+            >
+              <div className="my-name text-2xl sm:text-4xl text-heat dark:text-pro">
+                <CountUp value={stat.value} />
               </div>
-            ))}
-          </div>
-        </Reveal>
+              <div className="pt-1 text-xs sm:text-sm text-f dark:text-a font-bold">{stat.label}</div>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </div>
   );

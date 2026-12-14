@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import Reveal from "../Components/Reveal";
 import PageSectionHeader from "../Components/PageSectionHeader";
+import { AnimatePresence, motion } from "framer-motion";
+import { TiltCard } from "../Components/Motion";
 
 function Projects() {
   const [selectedCategory, setSelectedCategory] = useState('Web');
@@ -229,24 +231,40 @@ function Projects() {
                 <button
                 key={category.id}
                 onClick={() => stackButtonClick(category.text)}
-                className={`px-4 xs:px-2 cursor-pointer transition-colors duration-300 ${selectedCategory === category.text ? 'text-heat dark:text-pro border-b-2' : 'text-g dark:text-a font-medium hover:text-heat dark:hover:text-pro'}`} >
+                className={`relative pb-1 px-4 xs:px-2 cursor-pointer transition-colors duration-300 ${selectedCategory === category.text ? 'text-heat dark:text-pro' : 'text-g dark:text-a font-medium hover:text-heat dark:hover:text-pro'}`} >
                   {category.text}
+                  {selectedCategory === category.text && (
+                    <motion.span
+                      layoutId="project-tab-underline"
+                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-heat dark:bg-pro"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    />
+                  )}
                 </button>
               ))}
             </div>
           </Reveal>
         </div>
         <div className="grid xl:grid-cols-3 lg:grid-cols-2 xs:grid-cols-1 gap-10 py-10 md:px-40 sm:px-20 p-4 md:mb-10">
-          {projects.filter((project) => selectedCategory === null || project.category === selectedCategory).map((project) => (
-            <Reveal distance={50} delay={0.2} key={project.id}>
-              <div className="rounded-lg form-shadow group bg-oxford dark:bg-g text-white overflow-hidden">
+          <AnimatePresence mode="popLayout">
+          {projects.filter((project) => selectedCategory === null || project.category === selectedCategory).map((project, i) => (
+            <motion.div
+              key={project.id}
+              layout
+              initial={{ opacity: 0, y: 30, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <TiltCard max={5} className="rounded-lg">
+              <div className="rounded-lg form-shadow group bg-oxford dark:bg-g text-white overflow-hidden hover:shadow-xl transition-shadow duration-300">
                 <div className="flex gap-4 items-center px-6 py-3">
                   <ion-icon name={project.icon} class="text-xl"></ion-icon>
                   <h1 className="my-name">{project.title}</h1>
                   {/* <h1 className="my-name">{project.title.split(' ').slice(0, -1).join(' ')} <span className="text-pro">{project.title.split(' ').slice(-1)}</span></h1> */}
                 </div>
                 <div className="relative">
-                  <div className="absolute flex flex-col h-full w-1/2 bg-oxford dark:bg-g px-6 py-3 -translate-x-full group-hover:-translate-x-0 ease-in-out transition-all duration-300">
+                  <div className="absolute z-10 flex flex-col h-full w-1/2 bg-oxford dark:bg-g px-6 py-3 -translate-x-full group-hover:-translate-x-0 ease-in-out transition-all duration-300">
                     <h1 className="my-name text-sm text-aa">Tech Stack: </h1>
                     <ul className="text-xs font-normal text-a list-disc px-4 flex-auto">
                       {project.stacks.map((stack, index) => (
@@ -266,11 +284,15 @@ function Projects() {
                       )}
                     </div>
                   </div>
-                  <img src={project.image} alt="" />
+                  <div className="overflow-hidden">
+                    <img className="project-img" src={project.image} alt={project.title} loading="lazy" />
+                  </div>
                 </div>
               </div>
-            </Reveal>
+              </TiltCard>
+            </motion.div>
           ))}
+          </AnimatePresence>
         </div>
       </div>
     </div>
