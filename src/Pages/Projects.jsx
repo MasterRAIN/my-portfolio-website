@@ -206,92 +206,138 @@ function Projects() {
     },
   ]
   
-  const stackButtonClick = (category) => {
-    setSelectedCategory(category);
+  const isContain = (category) => category === 'Mobile' || category === 'Design';
+  const countFor = (category) => projects.filter((p) => p.category === category).length;
+  const shown = projects.filter((project) => project.category === selectedCategory);
+
+  const linkLabel = (project) => {
+    if (!project.link) return null;
+    return project.category === 'Design' ? 'View design' : 'Live demo';
   };
 
   return (
     <div id="projects-sec" className="relative">
-      <div className="min-h-screen pb-8 lg:-mt-16 lg:pt-16 font-bold text-h dark:text-white transition-colors duration-300">
+      <div className="min-h-screen pb-16 lg:-mt-16 lg:pt-16 text-h dark:text-white transition-colors duration-300">
         <br /><br />
         <Reveal distance={50}>
-          <PageSectionHeader  
-            icon="bug"
-            title="My"
-            subtitle="Projects"
-            textColor="text-oxford dark:text-b"
-            subtextColor="text-heat dark:text-pro"
-          />
+          <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-heat dark:text-pro">Portfolio</p>
+          <div className="pt-2">
+            <PageSectionHeader
+              title="My"
+              subtitle="Projects"
+              textColor="text-oxford dark:text-b"
+              subtextColor="text-heat dark:text-pro"
+            />
+          </div>
+          <p className="mx-auto max-w-xl px-6 pt-3 text-center text-sm sm:text-base text-f dark:text-a">
+            Systems I built for real business operations, plus a few side projects and designs.
+          </p>
         </Reveal>
-        <br />
-        <div className="grid place-content-center">
-          <Reveal distance={50}>
-            <div className="w-fit md:px-8 xs:px-2 py-2 flex md:gap-8 xs:gap-1 justify-center rounded-lg">
-              {categories.map((category) => (
-                <button
-                key={category.id}
-                onClick={() => stackButtonClick(category.text)}
-                className={`relative pb-1 px-4 xs:px-2 cursor-pointer transition-colors duration-300 ${selectedCategory === category.text ? 'text-heat dark:text-pro' : 'text-g dark:text-a font-medium hover:text-heat dark:hover:text-pro'}`} >
-                  {category.text}
-                  {selectedCategory === category.text && (
-                    <motion.span
-                      layoutId="project-tab-underline"
-                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-heat dark:bg-pro"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    />
-                  )}
-                </button>
-              ))}
+
+        <Reveal distance={30}>
+          <div className="flex justify-center px-4 pt-8">
+            <div role="tablist" aria-label="Project categories" className="flex justify-center gap-0.5 sm:gap-1 rounded-full border border-aa dark:border-g bg-white/80 dark:bg-g/60 p-1.5 shadow-sm backdrop-blur">
+              {categories.map((category) => {
+                const active = selectedCategory === category.text;
+                return (
+                  <button
+                    key={category.id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(category.text)}
+                    className={`relative flex items-center gap-2 rounded-full px-3 sm:px-5 py-2 text-sm font-bold transition-colors duration-300 ${active ? 'text-white' : 'text-f dark:text-a hover:text-oxford dark:hover:text-white'}`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="project-tab-pill"
+                        className="absolute inset-0 rounded-full bg-oxford dark:bg-c"
+                        transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{category.text}</span>
+                    <span className={`relative hidden sm:inline rounded-full px-1.5 text-[11px] leading-5 ${active ? 'bg-white/20' : 'bg-aa dark:bg-h'}`}>
+                      {countFor(category.text)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </Reveal>
-        </div>
-        <div className="grid xl:grid-cols-3 lg:grid-cols-2 xs:grid-cols-1 gap-10 py-10 md:px-40 sm:px-20 p-4 md:mb-10">
+          </div>
+        </Reveal>
+
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-8 pt-10 md:grid-cols-2 xl:grid-cols-3 lg:gap-8">
           <AnimatePresence mode="popLayout">
-          {projects.filter((project) => selectedCategory === null || project.category === selectedCategory).map((project, i) => (
-            <motion.div
-              key={project.id}
-              layout
-              initial={{ opacity: 0, y: 30, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-              transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.06, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TiltCard max={5} className="rounded-lg">
-              <div className="rounded-lg form-shadow group bg-oxford dark:bg-g text-white overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                <div className="flex gap-4 items-center px-6 py-3">
-                  <ion-icon name={project.icon} class="text-xl"></ion-icon>
-                  <h1 className="my-name">{project.title}</h1>
-                  {/* <h1 className="my-name">{project.title.split(' ').slice(0, -1).join(' ')} <span className="text-pro">{project.title.split(' ').slice(-1)}</span></h1> */}
-                </div>
-                <div className="relative">
-                  <div className="absolute z-10 flex flex-col h-full w-1/2 bg-oxford dark:bg-g px-6 py-3 -translate-x-full group-hover:-translate-x-0 ease-in-out transition-all duration-300">
-                    <h1 className="my-name text-sm text-aa">Tech Stack: </h1>
-                    <ul className="text-xs font-normal text-a list-disc px-4 flex-auto">
-                      {project.stacks.map((stack, index) => (
-                        <li key={index}>{stack}</li>
-                      ))}
-                    </ul>
-                    <div className="flex gap-2 text-pro">
-                      <ion-icon name="link-outline"></ion-icon>
-                      {project.link ? (
-                        <h1 className="text-xs font-normal border-b-2">
-                          <a href={project.link} target="_blank" rel="noopener noreferrer">
-                            View
-                          </a>
-                        </h1>
-                      ) : (
-                        <p className="text-xs font-normal text-gray-500">Not Available</p>
+            {shown.map((project, i) => (
+              <motion.div
+                key={project.id}
+                layout
+                initial={{ opacity: 0, y: 30, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full"
+              >
+                <TiltCard max={4} className="h-full rounded-2xl">
+                  <article className="project-card group flex h-full flex-col overflow-hidden rounded-2xl border border-aa dark:border-g bg-white dark:bg-g shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-heat/40 dark:hover:border-pro/40">
+                    <div className={`relative aspect-[16/10] overflow-hidden ${isContain(project.category) ? 'bg-white' : 'bg-aa dark:bg-h'}`}>
+                      <img
+                        className={`project-img h-full w-full object-cover ${isContain(project.category) ? 'object-center' : 'object-top'}`}
+                        src={project.image}
+                        alt={`${project.title} screenshot`}
+                        loading="lazy"
+                      />
+                      <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-h/90 px-3 py-1 text-xs font-bold text-oxford dark:text-white shadow-sm backdrop-blur">
+                        <ion-icon name={project.icon}></ion-icon>
+                        {project.category}
+                      </span>
+                      {project.link && (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${linkLabel(project)}: ${project.title}`}
+                          className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/50 via-black/0 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
+                        >
+                          <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-oxford shadow">
+                            {linkLabel(project)}
+                            <ion-icon name="arrow-forward-outline"></ion-icon>
+                          </span>
+                        </a>
                       )}
                     </div>
-                  </div>
-                  <div className="overflow-hidden">
-                    <img className="project-img" src={project.image} alt={project.title} loading="lazy" />
-                  </div>
-                </div>
-              </div>
-              </TiltCard>
-            </motion.div>
-          ))}
+
+                    <div className="flex flex-1 flex-col gap-4 p-5">
+                      <h2 className="my-name text-lg leading-snug text-h dark:text-white">{project.title}</h2>
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
+                        {project.stacks.map((stack) => (
+                          <li key={stack} className="rounded-full bg-aa dark:bg-h px-2.5 py-1 text-xs font-bold text-g dark:text-a">
+                            {stack}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-auto flex items-center justify-between border-t border-aa dark:border-h pt-4 text-sm font-bold">
+                        {project.link ? (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-arrow flex items-center gap-1.5 text-oxford dark:text-b hover:text-heat dark:hover:text-pro transition-colors duration-300"
+                          >
+                            {linkLabel(project)}
+                            <ion-icon name="open-outline"></ion-icon>
+                          </a>
+                        ) : (
+                          <span className="flex items-center gap-1.5 text-f dark:text-a">
+                            <ion-icon name="lock-closed-outline"></ion-icon>
+                            Private project
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </TiltCard>
+              </motion.div>
+            ))}
           </AnimatePresence>
         </div>
       </div>
